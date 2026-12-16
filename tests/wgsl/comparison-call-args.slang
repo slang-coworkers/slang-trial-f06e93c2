@@ -50,8 +50,8 @@ void main()
     //WGSL: pick_0(({{.*}} < {{.*}}), ({{.*}} > {{.*}}))
     buf[2] = pick(a < b, a > b);
     // A three-argument constructor with mixed comparisons takes the same shape;
-    // `<=` cannot open a template list (its `<` is part of a single token), so
-    // only the `<`/`>` comparisons need the parentheses.
+    // `<=` opens nothing (the candidate its `<` pushes is popped by the `=`),
+    // so only the `<`/`>` comparisons need the parentheses.
     //WGSL: vec3<bool>({{.*}} >= {{.*}}, ({{.*}} < {{.*}}), ({{.*}} > {{.*}}))
     bool3 c = bool3(b >= a, b < a, b > a);
     float2 x = float2(a, b);
