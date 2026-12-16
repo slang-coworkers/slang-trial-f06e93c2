@@ -2992,7 +2992,7 @@ void CLikeSourceEmitter::defaultEmitInstExpr(IRInst* inst, const EmitOpInfo& inO
             {
                 if (aa != 0)
                     m_writer->emit(", ");
-                emitOperand(inst->getOperand(aa), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(aa));
             }
             m_writer->emit(" }");
         }

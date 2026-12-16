@@ -1441,11 +1441,11 @@ void WGSLSourceEmitter::emitListArg(IRInst* operand)
     // scan could claim as its closing `>` (including the `>` of a `>=`) ever
     // follows an unclosed `<`. The remaining comparisons are safe because
     // `maybeEmitParens` already wraps a comparison in parentheses whenever it
-    // sits under anything but a context looser than relational — arithmetic and
-    // equality operands, logical/bitwise combinations — and the loose contexts
-    // outside a comma-separated list end at a statement boundary before any
-    // `>` can follow. `<=` cannot open a candidate, since its `<` is part of a
-    // single token.
+    // sits under any context tighter than assignment — arithmetic and equality
+    // operands, logical/bitwise combinations — and the contexts loose enough to
+    // leave one bare outside a comma-separated list end at a statement boundary
+    // before any `>` can follow. `<=` cannot open a candidate, since its `<` is
+    // part of a single token.
     //
     switch (operand->getOp())
     {
