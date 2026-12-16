@@ -59,6 +59,7 @@ public:
         IRStructField* field,
         bool allowOffsetLayout) SLANG_OVERRIDE;
     virtual void emitCallArg(IRInst* inst) SLANG_OVERRIDE;
+    virtual void emitListArg(IRInst* operand) SLANG_OVERRIDE;
     virtual void emitInterpolationModifiersImpl(
         IRInst* varInst,
         IRType* valueType,

@@ -1423,7 +1423,42 @@ void WGSLSourceEmitter::emitCallArg(IRInst* inst)
     }
     else
     {
-        emitOperand(inst, getInfo(EmitOp::General));
+        emitListArg(inst);
+    }
+}
+
+void WGSLSourceEmitter::emitListArg(IRInst* operand)
+{
+    // WGSL's parser treats a `<` that follows an identifier as the start of a
+    // template list whenever a matching `>` appears later in the token stream
+    // (https://www.w3.org/TR/WGSL/#template-lists-sec), so an unparenthesized
+    // comparison inside a comma-separated argument list can be absorbed into a
+    // template list that reaches into a later argument: `f(a < b, c > d)` parses
+    // as `f(a<b, c> d)`.
+    //
+    // Parenthesizing every argument whose top-level instruction is a `<` or `>`
+    // comparison keeps the list free of a pending `<` candidate: no token the
+    // scan could claim as its closing `>` (including the `>` of a `>=`) ever
+    // follows an unclosed `<`. The remaining comparisons are safe because
+    // `maybeEmitParens` already wraps a comparison in parentheses whenever it
+    // sits under any context tighter than assignment — arithmetic and equality
+    // operands, logical/bitwise combinations — and the contexts loose enough to
+    // leave one bare outside a comma-separated list end at a statement boundary
+    // before any `>` can follow. `<=` opens nothing: the candidate its `<`
+    // pushes is popped by the `=` before any `>` can arrive.
+    //
+    switch (operand->getOp())
+    {
+    case kIROp_Less:
+    case kIROp_Greater:
+        m_writer->emit("(");
+        emitOperand(operand, getInfo(EmitOp::None));
+        m_writer->emit(")");
+        break;
+
+    default:
+        CLikeSourceEmitter::emitListArg(operand);
+        break;
     }
 }
 
@@ -1489,19 +1524,19 @@ bool WGSLSourceEmitter::tryEmitInstExprImpl(IRInst* inst, const EmitOpInfo& inOu
                 m_writer->emit("select(vec");
                 m_writer->emit(getIntVal(vecType->getElementCount()));
                 m_writer->emit("<bool>(false), ");
-                emitOperand(inst->getOperand(1), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(1));
                 m_writer->emit(", ");
-                emitOperand(inst->getOperand(0), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(0));
                 m_writer->emit(")");
             }
             else
             {
                 m_writer->emit("select(");
-                emitOperand(inst->getOperand(1), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(1));
                 m_writer->emit(", vec");
                 m_writer->emit(getIntVal(vecType->getElementCount()));
                 m_writer->emit("<bool>(true), ");
-                emitOperand(inst->getOperand(0), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(0));
                 m_writer->emit(")");
             }
             return true;
@@ -1520,7 +1555,7 @@ bool WGSLSourceEmitter::tryEmitInstExprImpl(IRInst* inst, const EmitOpInfo& inOu
                 m_writer->emit("(0), ");
                 emitType(type);
                 m_writer->emit("(1), ");
-                emitOperand(operand, getInfo(EmitOp::General));
+                emitListArg(operand);
                 m_writer->emit(")");
                 return true;
             }
@@ -1559,7 +1594,7 @@ bool WGSLSourceEmitter::tryEmitInstExprImpl(IRInst* inst, const EmitOpInfo& inOu
             {
                 if (aa != 0)
                     m_writer->emit(", ");
-                emitOperand(inst->getOperand(aa), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(aa));
             }
             m_writer->emit(" )");
 
@@ -1582,7 +1617,7 @@ bool WGSLSourceEmitter::tryEmitInstExprImpl(IRInst* inst, const EmitOpInfo& inOu
             {
                 if (aa != 0)
                     m_writer->emit(", ");
-                emitOperand(inst->getOperand(0), getInfo(EmitOp::General));
+                emitListArg(inst->getOperand(0));
             }
             m_writer->emit(")");
             return true;
@@ -1745,11 +1780,11 @@ bool WGSLSourceEmitter::tryEmitInstExprImpl(IRInst* inst, const EmitOpInfo& inOu
     case kIROp_Select:
         {
             m_writer->emit("select(");
-            emitOperand(inst->getOperand(2), getInfo(EmitOp::General));
+            emitListArg(inst->getOperand(2));
             m_writer->emit(", ");
-            emitOperand(inst->getOperand(1), getInfo(EmitOp::General));
+            emitListArg(inst->getOperand(1));
             m_writer->emit(", ");
-            emitOperand(inst->getOperand(0), getInfo(EmitOp::General));
+            emitListArg(inst->getOperand(0));
             m_writer->emit(")");
             return true;
         }
