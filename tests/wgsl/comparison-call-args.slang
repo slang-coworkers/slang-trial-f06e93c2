@@ -26,6 +26,16 @@ bool2 compare(float a, float b)
 }
 
 [noinline]
+bool2 eitherWay(float2 x, float2 y, float2 z, float2 w)
+{
+    // A vector `||` has no WGSL operator, so it lowers to a `select` whose
+    // arguments are comparisons: the `<` and the `>` land in the same
+    // comma-separated argument list.
+    //WGSL: select(({{.*}} < {{.*}}), vec2<bool>(true), ({{.*}} > {{.*}}))
+    return (x > y) || (z < w);
+}
+
+[noinline]
 float pick(bool x, bool y)
 {
     return x ? 1.0 : 0.0;
@@ -40,9 +50,14 @@ void main()
     //WGSL: pick_0(({{.*}} < {{.*}}), ({{.*}} > {{.*}}))
     buf[2] = pick(a < b, a > b);
     // A three-argument constructor with mixed comparisons takes the same shape;
-    // `<=`/`>=` are single tokens and cannot open or close a template list, so
+    // `<=` cannot open a template list (its `<` is part of a single token), so
     // only the `<`/`>` comparisons need the parentheses.
     //WGSL: vec3<bool>({{.*}} >= {{.*}}, ({{.*}} < {{.*}}), ({{.*}} > {{.*}}))
     bool3 c = bool3(b >= a, b < a, b > a);
+    float2 x = float2(a, b);
+    float2 y = float2(b, a);
+    float2 z = float2(a, a);
+    float2 w = float2(b, b);
     buf[3] = all(compare(a, b)) || any(c) ? 1.0 : 0.0;
+    buf[4] = all(eitherWay(x, y, z, w)) ? 1.0 : 0.0;
 }

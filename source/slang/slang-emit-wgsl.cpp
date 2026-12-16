@@ -1436,12 +1436,16 @@ void WGSLSourceEmitter::emitListArg(IRInst* operand)
     // template list that reaches into a later argument: `f(a < b, c > d)` parses
     // as `f(a<b, c> d)`.
     //
-    // Within such a list, a bare `<` or `>` token only reaches the emitted text
-    // when the argument's top-level instruction is a `<` or `>` comparison: a
-    // comparison nested under anything tighter emits a token that ends the
-    // template-list scan, or gets parentheses from `maybeEmitParens`'s
-    // warning-avoidance rules, and `<=`/`>=` are single tokens. Parenthesize
-    // those two comparisons so the `<`/`>` stay comparison operators.
+    // Parenthesizing every argument whose top-level instruction is a `<` or `>`
+    // comparison keeps the list free of a pending `<` candidate: no token the
+    // scan could claim as its closing `>` (including the `>` of a `>=`) ever
+    // follows an unclosed `<`. The remaining comparisons are safe because
+    // `maybeEmitParens` already wraps a comparison in parentheses whenever it
+    // sits under anything but a context looser than relational — arithmetic and
+    // equality operands, logical/bitwise combinations — and the loose contexts
+    // outside a comma-separated list end at a statement boundary before any
+    // `>` can follow. `<=` cannot open a candidate, since its `<` is part of a
+    // single token.
     //
     switch (operand->getOp())
     {
