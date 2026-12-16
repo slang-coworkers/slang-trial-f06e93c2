@@ -1444,8 +1444,8 @@ void WGSLSourceEmitter::emitListArg(IRInst* operand)
     // sits under any context tighter than assignment — arithmetic and equality
     // operands, logical/bitwise combinations — and the contexts loose enough to
     // leave one bare outside a comma-separated list end at a statement boundary
-    // before any `>` can follow. `<=` cannot open a candidate, since its `<` is
-    // part of a single token.
+    // before any `>` can follow. `<=` opens nothing: the candidate its `<`
+    // pushes is popped by the `=` before any `>` can arrive.
     //
     switch (operand->getOp())
     {
