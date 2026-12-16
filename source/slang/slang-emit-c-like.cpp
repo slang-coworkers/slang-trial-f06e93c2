@@ -2046,7 +2046,7 @@ void CLikeSourceEmitter::emitArgs(IRInst* inst)
     {
         if (aa != 0)
             m_writer->emit(", ");
-        emitOperand(args[aa].get(), getInfo(EmitOp::General));
+        emitListArg(args[aa].get());
     }
     m_writer->emit(")");
 }
@@ -2213,7 +2213,7 @@ void CLikeSourceEmitter::emitIntrinsicCallExprImpl(
         {
             if (aa != 0)
                 m_writer->emit(", ");
-            emitOperand(args[aa].get(), getInfo(EmitOp::General));
+            emitListArg(args[aa].get());
         }
         m_writer->emit(")");
 
@@ -2259,6 +2259,11 @@ void CLikeSourceEmitter::emitIntrinsicCallExprImpl(
 void CLikeSourceEmitter::emitCallArg(IRInst* inst)
 {
     emitOperand(inst, getInfo(EmitOp::General));
+}
+
+void CLikeSourceEmitter::emitListArg(IRInst* operand)
+{
+    emitOperand(operand, getInfo(EmitOp::General));
 }
 
 void CLikeSourceEmitter::_emitCallArgList(IRCall* inst, int startingOperandIndex)

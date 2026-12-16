@@ -748,6 +748,13 @@ protected:
     void _emitCallArgList(IRCall* call, int startingOperandIndex = 1);
     virtual void emitCallArg(IRInst* arg);
 
+    /// Emit an operand that is an element of a comma-separated expression list,
+    /// such as a call argument list or an initializer list. The default emits the
+    /// operand at `General` precedence. A target whose grammar reads the bare
+    /// `<`, `>` or `,` tokens in this position as something other than operators
+    /// can override this to disambiguate the operand (WGSL template lists).
+    virtual void emitListArg(IRInst* operand);
+
     virtual void emitRequireExtension(IRRequireTargetExtension* inst) { SLANG_UNUSED(inst); }
 
     String _generateUniqueName(const UnownedStringSlice& slice);
